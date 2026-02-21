@@ -1,0 +1,156 @@
+{% extends 'shop/basic.html' %}
+
+{% block css %}
+
+/* -------- FIXED GRID -------- */
+.col-md-3 {
+    padding: 10px;               /* No inline-block */
+}
+
+/* Carousel indicators */
+.carousel-indicators .active {
+    background-color: blue;
+}
+
+.carousel-indicators {
+    bottom: 0;
+}
+
+/* Controls */
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    background-color: blue;
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+    top: auto;
+    bottom: auto;
+}
+
+/* Remove unwanted padding */
+.no-padding {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* ---------- CARDS FIX ---------- */
+
+/* stable card height */
+.card {
+    height: 360px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* content fills vertical space nicely */
+.card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* keep add to cart button at bottom */
+.card-body .btn {
+    margin-top: auto;
+}
+
+/* remove blue underline issue */
+.btn-primary {
+    text-decoration: none !important;
+}
+
+/* Image fix */
+.card-img-top,
+.col-md-3 img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+{% endblock %}
+
+{% block body %}
+{% load static %}
+
+<div class="container">
+
+    {% for product, range, nSlides in allprods %}
+    <h4 class="my-4">Flash Sale on {{ product.0.category }} - Recommended Items</h4>
+
+    <div id="demo{{ forloop.counter }}" class="carousel slide my-3" data-ride="carousel">
+
+        <!-- Indicators -->
+        <ul class="carousel-indicators">
+            <li data-target="#demo{{ forloop.counter }}" data-slide-to="0" class="active"></li>
+            {% for i in range %}
+                <li data-target="#demo{{ forloop.parentloop.counter }}" data-slide-to="{{ i }}"></li>
+            {% endfor %}
+        </ul>
+
+        <!-- Slides -->
+        <div class="carousel-inner no-padding">
+
+            <div class="carousel-item active">
+                <div class="row">
+
+                    {% for i in product %}
+                    <div class="col-xs-3 col-sm-3 col-md-3">
+                        <div class="card">
+                            <img src="/media/{{ i.image }}" class="card-img-top" alt="{{ i.product_name }}">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ i.product_name }}</h5>
+                                <p class="card-text">{{ i.desc }}</p>
+                                <button id="pr{{ i.id }}" class="btn btn-primary cart">Add To Cart</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if forloop.counter|divisibleby:3 and not forloop.last %}
+                        </div></div>
+                        <div class="carousel-item"><div class="row">
+                    {% endif %}
+
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <a class="carousel-control-prev" href="#demo{{ forloop.counter }}" data-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </a>
+        <a class="carousel-control-next" href="#demo{{ forloop.counter }}" data-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </a>
+
+    </div>
+    {% endfor %}
+
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+
+console.log('working');
+
+let cart = localStorage.getItem('cart')
+    ? JSON.parse(localStorage.getItem('cart'))
+    : {};
+
+$('.cart').click(function () {
+    let idstr = this.id.toString();
+
+    if (cart[idstr] !== undefined) {
+        cart[idstr] += 1;
+    } else {
+        cart[idstr] = 1;
+    }
+
+    localStorage.setItem('cart', JSON.stringify(cart));
+    console.log(cart);
+});
+
+</script>
+{% endblock %}
